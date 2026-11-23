@@ -1,4 +1,4 @@
--- ========================================================
+﻿-- ========================================================
 -- Proje: Teknik Servis ve Arıza Takip Otomasyonu
 -- Veritabanı ve Kullanıcı Tanımlamaları
 -- ========================================================
@@ -115,10 +115,10 @@ CREATE TABLE IF NOT EXISTS islem_gecmisi (
 
 -- Çalışanlar (Sekreter, Teknisyen ve Yönetici girişleri)
 INSERT INTO calisanlar (ad, soyad, kullanici_adi, sifre, yetki, email, telefon, tc, maas, cinsiyet, d_tarihi, baslama_tarihi, foto, adres) VALUES
-('Samet', 'ATABAŞ','sametatabasch','123456','Yönetici', 'sametatabasch@servis.com', '05551110004', '10000000004', 50000.00, 'Erkek', '1985-07-15', '2022-01-15', 'profil4.jpg', 'Tirebolu, Giresun'),
-('Ahmet', 'Yılmaz', 'yonetici', '123456', 'Yönetici', 'ahmet.yilmaz@servis.com', '05551110001', '10000000001', 45000.00, 'Erkek', '1988-04-12', '2022-01-15', 'profil1.jpg', 'Kadıköy, İstanbul'),
-('Ayşe', 'Kaya', 'sekreter', '123456', 'Sekreter', 'ayse.kaya@servis.com', '05551110002', '10000000002', 32000.00, 'Kadın', '1995-09-20', '2023-03-01', 'profil2.jpg', 'Üsküdar, İstanbul'),
-('Mehmet', 'Demir', 'teknisyen1', '123456', 'Teknisyen', 'mehmet.demir@servis.com', '05551110003', '10000000003', 38000.00, 'Erkek', '1992-11-05', '2022-06-10', 'profil3.jpg', 'Ataşehir, İstanbul');
+('Samet', 'ATABAŞ','sametatabasch','pbkdf2$zbxoF8hkZS9WlgbcwuHkPA==$Js6ErI/XQTzhLkRL056BDQLIbhKqSCxln8YDoFrIIyY=','Yönetici', 'sametatabasch@servis.com', '(555) 111-0004', '10000010428', 50000.00, 'Erkek', '1985-07-15', '2022-01-15', 'profil4.jpg', 'Tirebolu, Giresun'),
+('Ahmet', 'Yılmaz', 'yonetici', 'pbkdf2$+Gw5WK67Yw6rGrB1p0FlKA==$BOEBCQX3lis0YgPRIVTfj9agnS0u1xL0kWDsuR0D9NA=', 'Yönetici', 'ahmet.yilmaz@servis.com', '(555) 111-0001', '10000010114', 45000.00, 'Erkek', '1988-04-12', '2022-01-15', 'profil1.jpg', 'Kadıköy, İstanbul'),
+('Ayşe', 'Kaya', 'sekreter', 'pbkdf2$MHhZOXdHy0pfSX/d5o4zlQ==$oAoWUuST4SZ2OfawYF0cMMrgOP6WGYssergCc9von/I=', 'Sekreter', 'ayse.kaya@servis.com', '(555) 111-0002', '10000010282', 32000.00, 'Kadın', '1995-09-20', '2023-03-01', 'profil2.jpg', 'Üsküdar, İstanbul'),
+('Mehmet', 'Demir', 'teknisyen1', 'pbkdf2$q8XjhhOsmey8FBnsn8e8TA==$fpQcNW2I1UAMAWG2AI+TWVDw13vX0l5H/f4T7y7Zrnk=', 'Teknisyen', 'mehmet.demir@servis.com', '(555) 111-0003', '10000010350', 38000.00, 'Erkek', '1992-11-05', '2022-06-10', 'profil3.jpg', 'Ataşehir, İstanbul');
 
 -- Müşteriler
 INSERT INTO musteriler (ad_soyad, telefon, email, adres) VALUES
