@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Windows.Forms;
-using Teknik_Servis_Yönetim.Data;
-using MySql.Data.MySqlClient;
 using Teknik_Servis_Yönetim.Models;
+using Teknik_Servis_Yönetim.Repositories;
+using Teknik_Servis_Yönetim.Security;
 namespace Teknik_Servis_Yönetim
 {
     public partial class form_giris : Form
@@ -17,32 +17,29 @@ namespace Teknik_Servis_Yönetim
             var kullaniciAdi = txt_kullanici_adi.Text;
             var parola = txt_parola.Text;
 
-            using (var baglanti= Database.GetConnection())
+            var calisanRepo = new CalisanRepository();
+            var kullanici = calisanRepo.KullaniciAdinaGoreCalisanGetir(kullaniciAdi);
+
+            if (kullanici != null && SifreYardimcisi.Dogrula(parola, kullanici.Sifre))
             {
-                baglanti.Open();
-                string sql = "SELECT * FROM calisanlar WHERE kullanici_adi=@kullaniciAdi AND sifre=@sifre";
-                var komut = new MySqlCommand(sql, baglanti);
-                komut.Parameters.AddWithValue("@kullaniciAdi", kullaniciAdi);
-                komut.Parameters.AddWithValue("@sifre", parola);
-
-                MySqlDataReader reader = komut.ExecuteReader();
-
-                if (reader.Read())
+                // Eski (düz metin) şifreler ilk başarılı girişte hashlenir
+                if (!SifreYardimcisi.HashliMi(kullanici.Sifre))
                 {
-                    // Kullanıcı bulundu, giriş başarılı
-                    Calisan kullanici = new Calisan();
-                    kullanici.Fill(reader);
-                    Oturum.GirisYap(kullanici);
+                    kullanici.Sifre = SifreYardimcisi.Hashle(parola);
+                    calisanRepo.SifreGuncelle(kullanici.Id, kullanici.Sifre);
+                }
 
-                    MessageBox.Show(Oturum.AktifKullnici?.KarsilamaMesaji, Oturum.AktifKullnici?.Yetki);
-                    this.DialogResult = DialogResult.OK;
-                }
-                else
-                {
-                    // Kullanıcı bulunamadı, giriş başarısız
-                    MessageBox.Show("Kullanıcı adı veya parola hatalı");
-                    this.DialogResult = DialogResult.No;
-                }
+                // Kullanıcı bulundu, giriş başarılı
+                Oturum.GirisYap(kullanici);
+
+                MessageBox.Show(Oturum.AktifKullnici?.KarsilamaMesaji, Oturum.AktifKullnici?.Yetki);
+                this.DialogResult = DialogResult.OK;
+            }
+            else
+            {
+                // Kullanıcı bulunamadı veya şifre yanlış, giriş başarısız
+                MessageBox.Show("Kullanıcı adı veya parola hatalı");
+                this.DialogResult = DialogResult.No;
             }
         }
 
