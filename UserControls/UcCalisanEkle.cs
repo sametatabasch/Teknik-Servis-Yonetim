@@ -1,4 +1,4 @@
-﻿using Org.BouncyCastle.Crypto.Operators;
+﻿
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -7,13 +7,14 @@ using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
 using Teknik_Servis_Yönetim.Models;
-using Teknik_Servis_Yönetim.Validators;
+using Teknik_Servis_Yönetim.Services;
 
 namespace Teknik_Servis_Yönetim.UserControls
 {
     public partial class UcCalisanEkle : UserControl
     {
         private string secilenFotoYolu = "";
+        private readonly CalisanService _calisanService = new CalisanService();
 
         public UcCalisanEkle()
         {
@@ -23,8 +24,12 @@ namespace Teknik_Servis_Yönetim.UserControls
         private void UcCalisanEkle_Load(object sender, EventArgs e)
         {
             // Günümüzden 65 ve 18 yıl öncesi aralığı
-            DateTime minDate = DateTime.Now.AddYears(-65);
-            DateTime maxDate = DateTime.Now.AddYears(-18);
+            DateTime minDate = DateTime.Today.AddYears(-65);
+            DateTime maxDate = DateTime.Today.AddYears(-18);
+
+            // Load tekrar çağrıldığında (form temizlenirken) eski sınırlar yeni değeri reddetmesin diye önce sınırlar açılır
+            dtp_calisan_d_tarihi.MinDate = DateTimePicker.MinimumDateTime;
+            dtp_calisan_d_tarihi.MaxDate = DateTimePicker.MaximumDateTime;
 
             // DateTimePicker varsayılan olarak bugünü tuttuğundan,
             // MaxDate (18 yıl öncesi) atandığında hata vermemesi için önce Value ayarlanır:
@@ -55,16 +60,34 @@ namespace Teknik_Servis_Yönetim.UserControls
 
         private void btn_calisan_kaydet_Click(object sender, EventArgs e)
         {
-            var calisan = FormdanCalisanOlustur();
-
-            var hatalar = CalisanValidator.Dogrula(calisan);
+            var hatalar = _calisanService.CalisanEkle(FormdanCalisanOlustur());
             if (hatalar.Count > 0)
             {
                 MessageBox.Show(string.Join(Environment.NewLine, hatalar), "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-           // Proje mimarimize göre burada CalisanService ile kayıt işlemi yapılacak. 
+            MessageBox.Show("Çalışan başarıyla eklendi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            FormuTemizle();
+        }
+
+        private void FormuTemizle()
+        {
+            txt_calisan_adi.Clear();
+            txt_calisan_soyadi.Clear();
+            radio_calisan_cinsiyet_erkek.Checked = false;
+            radio_calisan_cinsiyet_kadin.Checked = false;
+            txt_calisan_tc.Clear();
+            secilenFotoYolu = "";
+            pcb_calisan_foto.ImageLocation = null;
+            pcb_calisan_foto.Image = null;
+            mtxt_calisan_gsm.Clear();
+            txt_calisan_email.Clear();
+            txt_calisan_adres.Clear();
+            txt_calisan_kullanici_adi.Clear();
+            txt_calisan_sifre.Clear();
+            nud_calisan_maas.Value = 0;
+            UcCalisanEkle_Load(this, EventArgs.Empty); // tarih ve yetki varsayılanlarını geri yükler
         }
 
         private Calisan FormdanCalisanOlustur()
@@ -83,6 +106,8 @@ namespace Teknik_Servis_Yönetim.UserControls
                 Foto = string.IsNullOrEmpty(secilenFotoYolu) ? null : secilenFotoYolu,
                 Telefon = mtxt_calisan_gsm.Text,
                 Email = txt_calisan_email.Text.Trim(),
+                KullaniciAdi = txt_calisan_kullanici_adi.Text.Trim(),
+                Sifre = txt_calisan_sifre.Text,
                 Adres = txt_calisan_adres.Text.Trim(),
                 Yetki = cmb_calisan_yetki.SelectedItem?.ToString() ?? "",
                 Maas = nud_calisan_maas.Value,

@@ -62,6 +62,10 @@ namespace Teknik_Servis_Yönetim.UserControls
             lbl_calisan_maas = new Label();
             cmb_calisan_yetki = new ComboBox();
             lbl_calisan_yetki = new Label();
+            lbl_calisan_kullanici_adi = new Label();
+            txt_calisan_kullanici_adi = new TextBox();
+            lbl_calisan_sifre = new Label();
+            txt_calisan_sifre = new TextBox();
             groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)pcb_calisan_foto).BeginInit();
             groupBox2.SuspendLayout();
@@ -72,7 +76,7 @@ namespace Teknik_Servis_Yönetim.UserControls
             // btn_calisan_kaydet
             // 
             btn_calisan_kaydet.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            btn_calisan_kaydet.Location = new Point(622, 401);
+            btn_calisan_kaydet.Location = new Point(622, 435);
             btn_calisan_kaydet.Name = "btn_calisan_kaydet";
             btn_calisan_kaydet.Size = new Size(96, 28);
             btn_calisan_kaydet.TabIndex = 4;
@@ -303,9 +307,13 @@ namespace Teknik_Servis_Yönetim.UserControls
             groupBox3.Controls.Add(lbl_calisan_maas);
             groupBox3.Controls.Add(cmb_calisan_yetki);
             groupBox3.Controls.Add(lbl_calisan_yetki);
+            groupBox3.Controls.Add(txt_calisan_sifre);
+            groupBox3.Controls.Add(lbl_calisan_sifre);
+            groupBox3.Controls.Add(txt_calisan_kullanici_adi);
+            groupBox3.Controls.Add(lbl_calisan_kullanici_adi);
             groupBox3.Location = new Point(8, 320);
             groupBox3.Name = "groupBox3";
-            groupBox3.Size = new Size(710, 72);
+            groupBox3.Size = new Size(710, 106);
             groupBox3.TabIndex = 3;
             groupBox3.TabStop = false;
             groupBox3.Text = "İş ve Yetki Bilgileri";
@@ -366,6 +374,41 @@ namespace Teknik_Servis_Yönetim.UserControls
             lbl_calisan_yetki.TabIndex = 0;
             lbl_calisan_yetki.Text = "Yetki:";
             // 
+            // lbl_calisan_kullanici_adi
+            // 
+            lbl_calisan_kullanici_adi.AutoSize = true;
+            lbl_calisan_kullanici_adi.Location = new Point(14, 62);
+            lbl_calisan_kullanici_adi.Name = "lbl_calisan_kullanici_adi";
+            lbl_calisan_kullanici_adi.Size = new Size(76, 15);
+            lbl_calisan_kullanici_adi.TabIndex = 0;
+            lbl_calisan_kullanici_adi.Text = "Kullanıcı Adı:";
+            // 
+            // txt_calisan_kullanici_adi
+            // 
+            txt_calisan_kullanici_adi.Location = new Point(96, 59);
+            txt_calisan_kullanici_adi.MaxLength = 50;
+            txt_calisan_kullanici_adi.Name = "txt_calisan_kullanici_adi";
+            txt_calisan_kullanici_adi.Size = new Size(149, 23);
+            txt_calisan_kullanici_adi.TabIndex = 3;
+            // 
+            // lbl_calisan_sifre
+            // 
+            lbl_calisan_sifre.AutoSize = true;
+            lbl_calisan_sifre.Location = new Point(285, 62);
+            lbl_calisan_sifre.Name = "lbl_calisan_sifre";
+            lbl_calisan_sifre.Size = new Size(38, 15);
+            lbl_calisan_sifre.TabIndex = 0;
+            lbl_calisan_sifre.Text = "Şifre:";
+            // 
+            // txt_calisan_sifre
+            // 
+            txt_calisan_sifre.Location = new Point(328, 59);
+            txt_calisan_sifre.MaxLength = 100;
+            txt_calisan_sifre.Name = "txt_calisan_sifre";
+            txt_calisan_sifre.Size = new Size(118, 23);
+            txt_calisan_sifre.TabIndex = 4;
+            txt_calisan_sifre.UseSystemPasswordChar = true;
+            // 
             // UcCalisanEkle
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -375,7 +418,7 @@ namespace Teknik_Servis_Yönetim.UserControls
             Controls.Add(groupBox1);
             Controls.Add(btn_calisan_kaydet);
             Name = "UcCalisanEkle";
-            Size = new Size(726, 442);
+            Size = new Size(726, 476);
             Load += UcCalisanEkle_Load;
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
@@ -420,5 +463,9 @@ namespace Teknik_Servis_Yönetim.UserControls
         private Label lbl_calisan_maas;
         private ComboBox cmb_calisan_yetki;
         private Label lbl_calisan_yetki;
+        private Label lbl_calisan_kullanici_adi;
+        private TextBox txt_calisan_kullanici_adi;
+        private Label lbl_calisan_sifre;
+        private TextBox txt_calisan_sifre;
     }
 }

@@ -18,13 +18,20 @@ namespace Teknik_Servis_Yönetim.Validators
         private static readonly string[] GecerliCinsiyetler = { "Erkek", "Kadın" };
         private static readonly string[] GecerliFotoUzantilari = { ".jpg", ".jpeg", ".png", ".bmp" };
 
+        private static readonly CalisanRepository Repo = new CalisanRepository();
+
+        private static readonly Regex KullaniciAdiRegex = new(@"^[A-Za-z0-9._]+$", RegexOptions.Compiled);
+
         // Harf, boşluk, tire ve kesme işareti (Türkçe karakterler dahil)
         private static readonly Regex IsimRegex = new(@"^[\p{L}]+([ '\-][\p{L}]+)*$", RegexOptions.Compiled);
 
         /// <summary>
         /// Çalışan bilgilerini doğrular. Hata yoksa boş liste döner.
+        /// T.C., e-posta, telefon ve kullanıcı adının başka çalışanda kayıtlı olup olmadığına da bakar
+        /// (c.Id doluysa, yani düzenlemede, çalışanın kendi kaydı yok sayılır).
         /// </summary>
-        public static List<string> Dogrula(Calisan c)
+        /// <param name="sifreZorunlu">Eklemede true; düzenlemede şifre boşsa mevcut şifre korunacağı için false.</param>
+        public static List<string> Dogrula(Calisan c, bool sifreZorunlu = true)
         {
             var hatalar = new List<string>();
 
@@ -32,9 +39,11 @@ namespace Teknik_Servis_Yönetim.Validators
             IsimDogrula(hatalar, c.Soyad, "Soyad");
             CinsiyetDogrula(hatalar, c.Cinsiyet);
             DogumTarihiDogrula(hatalar, c.DTarihi);
-            TcDogrula(hatalar, c.Tc);
-            TelefonDogrula(hatalar, c.Telefon);
-            EmailDogrula(hatalar, c.Email);
+            TcDogrula(hatalar, c.Tc, c.Id);
+            TelefonDogrula(hatalar, c.Telefon, c.Id);
+            EmailDogrula(hatalar, c.Email, c.Id);
+            KullaniciAdiDogrula(hatalar, c.KullaniciAdi, c.Id);
+            SifreDogrula(hatalar, c.Sifre, sifreZorunlu);
             AdresDogrula(hatalar, c.Adres);
             YetkiDogrula(hatalar, c.Yetki);
             MaasDogrula(hatalar, c.Maas);
@@ -75,7 +84,7 @@ namespace Teknik_Servis_Yönetim.Validators
                 hatalar.Add($"Çalışan en fazla {MaxYas} yaşında olmalıdır.");
         }
 
-        private static void TcDogrula(List<string> hatalar, string? tc)
+        private static void TcDogrula(List<string> hatalar, string? tc, int id)
         {
             tc = tc?.Trim() ?? "";
             if (tc.Length == 0)
@@ -98,12 +107,11 @@ namespace Teknik_Servis_Yönetim.Validators
 
             if (d[0] == 0 || d[9] != onuncu || d[10] != onbirinci)
                 hatalar.Add("T.C. kimlik numarası geçersiz.");
-
-            if (CalisanRepository.TCVarmi(tc))
-                hatalar.Add("Bu T.C. kimlik numarası zaten kayıtlı.");
+            else if (Repo.TCVarmi(tc, id))
+                hatalar.Add("Bu T.C. kimlik numarası başka bir çalışanda kayıtlı.");
         }
 
-        private static void TelefonDogrula(List<string> hatalar, string? telefon)
+        private static void TelefonDogrula(List<string> hatalar, string? telefon, int id)
         {
             // Maskeli metindeki ( ) - ve boşlukları yok sayıp sadece rakamları sayıyoruz
             string rakamlar = new string((telefon ?? "").Where(RakamMi).ToArray());
@@ -113,9 +121,11 @@ namespace Teknik_Servis_Yönetim.Validators
                 hatalar.Add("Cep telefonu 10 haneli olmalıdır.");
             else if (rakamlar[0] != '5')
                 hatalar.Add("Cep telefonu 5 ile başlamalıdır.");
+            else if (Repo.TelefonVarMi(rakamlar, id))
+                hatalar.Add("Bu cep telefonu başka bir çalışanda kayıtlı.");
         }
 
-        private static void EmailDogrula(List<string> hatalar, string? email)
+        private static void EmailDogrula(List<string> hatalar, string? email, int id)
         {
             email = email?.Trim() ?? "";
             if (email.Length == 0)
@@ -143,6 +153,33 @@ namespace Teknik_Servis_Yönetim.Validators
 
             if (!gecerli)
                 hatalar.Add("E-posta adresi geçerli değil.");
+            else if (Repo.EmailVarMi(email, id))
+                hatalar.Add("Bu e-posta adresi başka bir çalışanda kayıtlı.");
+        }
+
+        private static void KullaniciAdiDogrula(List<string> hatalar, string? kullaniciAdi, int id)
+        {
+            kullaniciAdi = kullaniciAdi?.Trim() ?? "";
+            if (kullaniciAdi.Length == 0)
+                hatalar.Add("Kullanıcı adı boş olamaz.");
+            else if (kullaniciAdi.Length < 3 || kullaniciAdi.Length > 50)
+                hatalar.Add("Kullanıcı adı 3 ile 50 karakter arasında olmalıdır.");
+            else if (!KullaniciAdiRegex.IsMatch(kullaniciAdi))
+                hatalar.Add("Kullanıcı adı yalnızca harf, rakam, nokta ve alt çizgi içerebilir.");
+            else if (Repo.KullaniciAdiVarMi(kullaniciAdi, id))
+                hatalar.Add("Bu kullanıcı adı başka bir çalışanda kayıtlı.");
+        }
+
+        private static void SifreDogrula(List<string> hatalar, string? sifre, bool zorunlu)
+        {
+            if (string.IsNullOrEmpty(sifre))
+            {
+                if (zorunlu)
+                    hatalar.Add("Şifre boş olamaz.");
+                return;
+            }
+            if (sifre.Length < 6 || sifre.Length > 100)
+                hatalar.Add("Şifre 6 ile 100 karakter arasında olmalıdır.");
         }
 
         private static void AdresDogrula(List<string> hatalar, string? adres)

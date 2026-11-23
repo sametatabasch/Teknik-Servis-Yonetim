@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 using Teknik_Servis_Yönetim.Models;
 using Teknik_Servis_Yönetim.Repositories;
-using Teknik_Servis_Yönetim.Validators;
+using Teknik_Servis_Yönetim.Services;
 
 namespace Teknik_Servis_Yönetim.UserControls
 {
@@ -15,6 +16,7 @@ namespace Teknik_Servis_Yönetim.UserControls
     {
         public int SecilenCalisanId;
         private string secilenFotoYolu = "";
+        private readonly CalisanService _calisanService = new CalisanService();
 
         public UcCalisanDuzenle()
         {
@@ -44,10 +46,15 @@ namespace Teknik_Servis_Yönetim.UserControls
             txt_calisan_tc.Text = DuzenlenecekCalisan.Tc;
             DateTimePickerDegeriAta(dtp_calisan_d_tarihi, DuzenlenecekCalisan.DTarihi);
 
-            mtxt_calisan_gsm.Text = DuzenlenecekCalisan.Telefon;
+            // Eski kayıtlarda telefon 05551234567 biçiminde olabilir; maske 10 hane beklediği için baştaki 0 atılır
+            string telefon = new string(DuzenlenecekCalisan.Telefon.Where(char.IsDigit).ToArray());
+            if (telefon.Length == 11 && telefon[0] == '0')
+                telefon = telefon.Substring(1);
+            mtxt_calisan_gsm.Text = telefon;
             txt_calisan_email.Text = DuzenlenecekCalisan.Email;
             txt_calisan_adres.Text = DuzenlenecekCalisan.Adres;
 
+            txt_calisan_kullanici_adi.Text = DuzenlenecekCalisan.KullaniciAdi;
             cmb_calisan_yetki.SelectedItem = DuzenlenecekCalisan.Yetki;
             nud_calisan_maas.Value = Math.Min(DuzenlenecekCalisan.Maas, nud_calisan_maas.Maximum);
             DateTimePickerDegeriAta(dtp_calisan_baslama_tarihi, DuzenlenecekCalisan.BaslamaTarihi);
@@ -81,16 +88,18 @@ namespace Teknik_Servis_Yönetim.UserControls
 
         private void btn_calisan_guncelle_Click(object sender, EventArgs e)
         {
-            var calisan = FormdanCalisanOlustur();
-
-            var hatalar = CalisanValidator.Dogrula(calisan);
+            // Şifre kutusu boşsa mevcut şifre değişmez
+            var hatalar = _calisanService.CalisanGuncelle(FormdanCalisanOlustur());
             if (hatalar.Count > 0)
             {
                 MessageBox.Show(string.Join(Environment.NewLine, hatalar), "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            // CalisanRepository'de güncelleme metodu henüz yok; eklenince burada çağrılacak
+            MessageBox.Show("Çalışan başarıyla güncellendi.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            // Güncelleme sonrası çalışan listesine dönülür
+            (this.FindForm() as form_baslangic)?.sayfa_yukle(new UcCalisanListesi());
         }
 
         private Calisan FormdanCalisanOlustur()
@@ -110,6 +119,8 @@ namespace Teknik_Servis_Yönetim.UserControls
                 Foto = string.IsNullOrEmpty(secilenFotoYolu) ? null : secilenFotoYolu,
                 Telefon = mtxt_calisan_gsm.Text,
                 Email = txt_calisan_email.Text.Trim(),
+                KullaniciAdi = txt_calisan_kullanici_adi.Text.Trim(),
+                Sifre = txt_calisan_sifre.Text,
                 Adres = txt_calisan_adres.Text.Trim(),
                 Yetki = cmb_calisan_yetki.SelectedItem?.ToString() ?? "",
                 Maas = nud_calisan_maas.Value,

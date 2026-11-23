@@ -64,6 +64,8 @@
     <Compile Include="Models\Calisan.cs" />
     <Compile Include="Oturum.cs" />
     <Compile Include="Repositories\CalisanRepository.cs" />
+    <Compile Include="Security\SifreYardimcisi.cs" />
+    <Compile Include="Services\CalisanService.cs" />
     <Compile Include="Validators\CalisanValidator.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="UserControls\UcCalisanDuzenle.cs">
@@ -131,6 +133,7 @@
   <ItemGroup>
     <None Include="App.config" />
     <None Include="veritabanı.sql" />
+    <None Include="veritabani_guncelleme.sql" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="MySql.Data">
