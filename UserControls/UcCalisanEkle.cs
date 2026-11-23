@@ -1,3 +1,4 @@
+﻿using Org.BouncyCastle.Crypto.Operators;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -5,6 +6,8 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
+using Teknik_Servis_Yönetim.Models;
+using Teknik_Servis_Yönetim.Validators;
 
 namespace Teknik_Servis_Yönetim.UserControls
 {
@@ -52,47 +55,39 @@ namespace Teknik_Servis_Yönetim.UserControls
 
         private void btn_calisan_kaydet_Click(object sender, EventArgs e)
         {
-            // 1. Cinsiyet kontrolü
-            string cinsiyet = "";
-            if (radio_calisan_cinsiyet_erkek.Checked)
+            var calisan = FormdanCalisanOlustur();
+
+            var hatalar = CalisanValidator.Dogrula(calisan);
+            if (hatalar.Count > 0)
             {
-                cinsiyet = "Erkek";
-            }
-            else if (radio_calisan_cinsiyet_kadin.Checked)
-            {
-                cinsiyet = "Kadın";
-            }
-            else
-            {
-                MessageBox.Show("Lütfen bir cinsiyet seçiniz!", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(string.Join(Environment.NewLine, hatalar), "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            // 2. Fotoğraf bilgisi
-            string fotoBilgisi = string.IsNullOrEmpty(secilenFotoYolu) ? "Seçilmedi" : secilenFotoYolu;
+           // Proje mimarimize göre burada CalisanService ile kayıt işlemi yapılacak. 
+        }
 
-            // 3. Tüm form alanlarını mesaj metninde birleştirme
-            StringBuilder sb = new StringBuilder();
-            sb.AppendLine("=== KİŞİSEL BİLGİLER ===");
-            sb.AppendLine($"Adı            : {txt_calisan_adi.Text.Trim()}");
-            sb.AppendLine($"Soyadı         : {txt_calisan_soyadi.Text.Trim()}");
-            sb.AppendLine($"Cinsiyet       : {cinsiyet}");
-            sb.AppendLine($"Doğum Tarihi   : {dtp_calisan_d_tarihi.Value:dd.MM.yyyy}");
-            sb.AppendLine($"T.C. No        : {txt_calisan_tc.Text.Trim()}");
-            sb.AppendLine($"Fotoğraf       : {fotoBilgisi}");
-            sb.AppendLine();
-            sb.AppendLine("=== İLETİŞİM BİLGİLERİ ===");
-            sb.AppendLine($"Cep Tel        : {mtxt_calisan_gsm.Text}");
-            sb.AppendLine($"E-posta        : {txt_calisan_email.Text.Trim()}");
-            sb.AppendLine($"Adres          : {txt_calisan_adres.Text.Trim()}");
-            sb.AppendLine();
-            sb.AppendLine("=== İŞ VE YETKİ BİLGİLERİ ===");
-            sb.AppendLine($"Yetki          : {cmb_calisan_yetki.SelectedItem}");
-            sb.AppendLine($"Maaş           : {nud_calisan_maas.Value:N2} TL");
-            sb.AppendLine($"Başlama Tarihi : {dtp_calisan_baslama_tarihi.Value:dd.MM.yyyy}");
-
-            // 4. MessageBox ile gösterme
-            MessageBox.Show(sb.ToString(), "Çalışan Bilgileri", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        private Calisan FormdanCalisanOlustur()
+        {
+            string cinsiyet = radio_calisan_cinsiyet_erkek.Checked ? "Erkek"
+                            : radio_calisan_cinsiyet_kadin.Checked ? "Kadın"
+                            : "";
+           
+            return new Calisan
+            {
+                Ad = txt_calisan_adi.Text.Trim(),
+                Soyad = txt_calisan_soyadi.Text.Trim(),
+                Cinsiyet = cinsiyet,
+                DTarihi = dtp_calisan_d_tarihi.Value.Date,
+                Tc = txt_calisan_tc.Text.Trim(),
+                Foto = string.IsNullOrEmpty(secilenFotoYolu) ? null : secilenFotoYolu,
+                Telefon = mtxt_calisan_gsm.Text,
+                Email = txt_calisan_email.Text.Trim(),
+                Adres = txt_calisan_adres.Text.Trim(),
+                Yetki = cmb_calisan_yetki.SelectedItem?.ToString() ?? "",
+                Maas = nud_calisan_maas.Value,
+                BaslamaTarihi = dtp_calisan_baslama_tarihi.Value.Date
+            };
         }
     }
 }

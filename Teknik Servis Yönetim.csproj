@@ -64,6 +64,7 @@
     <Compile Include="Models\Calisan.cs" />
     <Compile Include="Oturum.cs" />
     <Compile Include="Repositories\CalisanRepository.cs" />
+    <Compile Include="Validators\CalisanValidator.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="UserControls\UcCalisanDuzenle.cs">
       <SubType>UserControl</SubType>

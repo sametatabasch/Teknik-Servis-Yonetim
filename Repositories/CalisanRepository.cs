@@ -61,5 +61,19 @@ namespace Teknik_Servis_Yönetim.Repositories
             }
         }
 
+        public bool TCVarmi(string tc)
+        {
+            using (var connection = Database.GetConnection())
+            {
+                connection.Open();
+                string sql = "SELECT COUNT(*) FROM calisanlar WHERE tc = @tc";
+                using var command = new MySqlCommand(sql, connection);
+                command.Parameters.AddWithValue("@tc", tc);
+                
+                int count = (int)command.ExecuteScalar();
+                return count > 0;
+            }
+        }
+
     }
 }
